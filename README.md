@@ -16,6 +16,9 @@ keystrokes: pick the folder, name the share, choose who gets in.
   use `force user` so files stay reachable; password shares are limited with
   `valid users` to your Samba account, whose password the app can set too.
 - Shows `smb://<address>/<share>` for the selected share, ready to copy.
+- `smbshare <folder>` starts with the share dialog ready for that folder, so
+  a file manager can wire it into its context menu (Strata's custom actions
+  do exactly that).
 
 Changes to `/etc/samba/smb.conf` need root. The app never asks for your
 password itself: it hands the generated config to `pkexec smbshare --apply`,

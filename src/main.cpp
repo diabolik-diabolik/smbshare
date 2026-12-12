@@ -66,6 +66,10 @@ int main(int argc, char *argv[]) {
 
     Theme theme;
     Backend backend;
+    // `smbshare <folder>` starts with that folder ready to share, which is
+    // how a file manager's custom action runs it.
+    if (const QString folder = QCoreApplication::arguments().value(1); !folder.isEmpty())
+        backend.setStartupFolder(folder);
 
     QQmlApplicationEngine engine;
     QObject::connect(&translator, &Translator::changed, &engine, &QQmlEngine::retranslate);

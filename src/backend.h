@@ -22,6 +22,7 @@ class Backend : public QObject {
     Q_PROPERTY(bool serviceActive READ serviceActive NOTIFY serviceChanged)
     Q_PROPERTY(QString userName READ userName CONSTANT)
     Q_PROPERTY(QString configPath READ configPath CONSTANT)
+    Q_PROPERTY(QString startupFolder READ startupFolder WRITE setStartupFolder NOTIFY startupFolderChanged)
 
 public:
     explicit Backend(const QString &configPath = {}, FilePicker *picker = nullptr,
@@ -36,6 +37,10 @@ public:
     bool serviceActive() const { return m_serviceState == QLatin1String("active"); }
     QString userName() const { return m_userName; }
     QString configPath() const { return m_configPath; }
+    // A folder to start the share dialog with, from `smbshare <folder>` or a
+    // file manager's custom action.
+    QString startupFolder() const { return m_startupFolder; }
+    void setStartupFolder(const QString &folder);
 
     // Tests apply the generated config without pkexec: arguments replace %1
     // with the generated file, e.g. a script that copies it into place.
@@ -62,6 +67,7 @@ signals:
     void messageChanged();
     void serviceChanged();
     void folderPicked(const QString &path);
+    void startupFolderChanged();
 
 private:
     void load();
@@ -78,6 +84,7 @@ private:
     SambaConfig m_config;
     QVariantList m_shares;
     QString m_userName;
+    QString m_startupFolder;
     FilePicker *m_picker = nullptr;
     QString m_error;
     QString m_notice;

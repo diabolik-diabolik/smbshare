@@ -93,6 +93,17 @@ void Backend::refresh() {
     load();
 }
 
+void Backend::setStartupFolder(const QString &folder) {
+    const QFileInfo info(folder);
+    if (!info.isDir())
+        return;
+    const QString path = info.absoluteFilePath();
+    if (path == m_startupFolder)
+        return;
+    m_startupFolder = path;
+    emit startupFolderChanged();
+}
+
 void Backend::load() {
     QString text;
     QFile file(m_configPath);

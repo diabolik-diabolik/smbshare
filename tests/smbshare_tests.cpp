@@ -451,6 +451,17 @@ private slots:
         QCOMPARE(spy.first().first().toString(), QString("/tmp/picked"));
     }
 
+    void backendTakesAStartupFolder() {
+        QTemporaryDir dir;
+        Backend backend(dir.path() + "/smb.conf");
+        QCOMPARE(backend.startupFolder(), QString());
+        backend.setStartupFolder(dir.path());
+        QCOMPARE(backend.startupFolder(), QDir(dir.path()).absolutePath());
+        // Not a folder: the startup folder stays as it was.
+        backend.setStartupFolder(dir.path() + "/missing");
+        QCOMPARE(backend.startupFolder(), QDir(dir.path()).absolutePath());
+    }
+
     void themeFallsBack() {
         QTemporaryDir dir;
         Theme theme(dir.path());
@@ -652,6 +663,7 @@ private slots:
         QCoreApplication::installTranslator(&translator);
         Theme theme(dir.path());
         Backend backend(dir.path() + "/smb.conf");
+        backend.setStartupFolder(dir.path());
 
         QQmlApplicationEngine engine;
         QStringList warnings;
@@ -687,11 +699,18 @@ private slots:
         // N opens the share dialog, Escape closes it.
         auto *shareDialog = window->findChild<QObject *>("shareDialog");
         QVERIFY(shareDialog);
+        // The startup folder already has the dialog open, ready to share it.
+        QTRY_VERIFY(shareDialog->property("opened").toBool());
+        QCOMPARE(shareDialog->property("folderPath").toString(), dir.path());
+        QCOMPARE(shareDialog->property("suggestedName").toString(), backend.defaultNameFor(dir.path()));
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!shareDialog->property("visible").toBool());
+
+        // N opens it again, empty.
         QTest::keyClick(window, Qt::Key_N);
         QTRY_VERIFY(shareDialog->property("opened").toBool());
+        QCOMPARE(shareDialog->property("folderPath").toString(), QString());
         QTest::keyClick(window, Qt::Key_Escape);
-        // A Material popup animates out: `opened` drops at once, `visible`
-        // only when it is gone, and it keeps the keyboard until then.
         QTRY_VERIFY(!shareDialog->property("visible").toBool());
 
         // ? shows the shortcuts.

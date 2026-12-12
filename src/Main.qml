@@ -26,6 +26,11 @@ ApplicationWindow {
                                          && shareList.currentIndex < backend.shares.length
                                          ? backend.shares[shareList.currentIndex] : null
 
+    // `smbshare <folder>`, or a file manager's custom action, starts ready to
+    // share that folder.
+    Component.onCompleted: if (backend.startupFolder !== "")
+                                shareDialog.openForFolder(backend.startupFolder)
+
     Shortcut { sequence: "?"; enabled: !win.typing; onActivated: help.opened ? help.close() : help.open() }
     Shortcut { sequence: "Q"; enabled: !win.typing; onActivated: Qt.quit() }
     Shortcut { sequence: "N"; enabled: !win.typing; onActivated: shareDialog.openForNew() }
@@ -62,7 +67,6 @@ ApplicationWindow {
         anchors.fill: parent
         LayoutMirroring.enabled: win.rightToLeft
         LayoutMirroring.childrenInherit: true
-
         ColumnLayout {
             anchors.fill: parent
             spacing: 0

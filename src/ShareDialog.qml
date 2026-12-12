@@ -39,6 +39,13 @@ Dialog {
         open()
     }
 
+    function openForFolder(folder) {
+        openForNew()
+        folderPath = folder
+        suggestedName = backend.defaultNameFor(folder)
+        nameField.text = suggestedName
+    }
+
     function openForEdit(index) {
         const share = backend.shares[index]
         if (!share)
