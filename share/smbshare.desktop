@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Samba Shares
+Name[da]=Samba-delinger
+Comment=Share folders over Samba
+Comment[da]=Del mapper via Samba
+Exec=smbshare
+Icon=smbshare
+Terminal=false
+Categories=Network;
+StartupWMClass=smbshare
